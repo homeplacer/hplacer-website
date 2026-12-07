@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import type { Home, Brand } from "@/lib/home-types";
 import { displayPrice, hasXlBedrooms, isFullDrywall, availableWidths, sqftForWidth } from "@/lib/home-types";
 import { HomeCard } from "@/components/home-card";
@@ -44,6 +44,23 @@ const SORTS = [
 ] as const;
 type Sort = (typeof SORTS)[number]["value"];
 
+function trapSheetTab(event: ReactKeyboardEvent<HTMLDivElement>) {
+  if (event.key !== "Tab" || window.matchMedia("(min-width: 768px)").matches) return;
+  const controls = Array.from(
+    event.currentTarget.querySelectorAll<HTMLElement>("a[href], button, input, select, textarea"),
+  ).filter((control) => !control.matches(":disabled") && control.getClientRects().length > 0);
+  const first = controls[0];
+  const last = controls.at(-1);
+  if (!first || !last) return;
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+}
+
 const fmtK = (n: number) => `$${Math.round(n / 1000)}k`;
 
 export function HomesBrowser({
@@ -68,6 +85,13 @@ export function HomesBrowser({
   const [maxPrice, setMaxPrice] = useState(Infinity);
   const [drywallOnly, setDrywallOnly] = useState(false);
   const [sort, setSort] = useState<Sort>("best");
+  // Phones keep a one-row search bar. The rest of the filters open in a sheet
+  // so the pinned panel cannot cover the listings. Desktop ignores this.
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const filterBarRef = useRef<HTMLDivElement>(null);
+  const filterSheetRef = useRef<HTMLDivElement>(null);
+  const filtersButtonRef = useRef<HTMLButtonElement>(null);
+  const closeFiltersRef = useRef<HTMLButtonElement>(null);
 
   // While no home has a price (pre-launch pricing), the price sort + price range
   // filter are dead controls — hide them rather than show empty/no-op options.
@@ -88,6 +112,54 @@ export function HomesBrowser({
     if (params.get("wall") === "drywall") setDrywallOnly(true);
   }, [brandTabs]);
   /* eslint-enable react-hooks/set-state-in-effect */
+
+  // The phone sheet is position:fixed inside this bar. Lift the bar above the
+  // contact dock and bottom nav while it is open so those fixed controls
+  // cannot paint over the filters. Desktop never opens the sheet.
+  useEffect(() => {
+    if (!filtersOpen) return;
+    const mobile = window.matchMedia("(max-width: 767px)");
+    if (!mobile.matches) return;
+
+    const bar = filterBarRef.current;
+    const sheet = filterSheetRef.current;
+    const filtersButton = filtersButtonRef.current;
+    const closeFilters = closeFiltersRef.current;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    if (bar) bar.style.zIndex = "80";
+
+    const placeSheet = () => {
+      if (!bar || !sheet || !mobile.matches) return;
+      sheet.style.top = `${Math.round(bar.getBoundingClientRect().bottom)}px`;
+    };
+    placeSheet();
+    requestAnimationFrame(placeSheet);
+    closeFilters?.focus({ preventScroll: true });
+
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setFiltersOpen(false);
+      }
+    };
+    const onMedia = () => {
+      if (!mobile.matches) setFiltersOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("resize", placeSheet);
+    mobile.addEventListener("change", onMedia);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      if (bar) bar.style.zIndex = "";
+      if (sheet) sheet.style.top = "";
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("resize", placeSheet);
+      mobile.removeEventListener("change", onMedia);
+      filtersButton?.focus({ preventScroll: true });
+    };
+  }, [filtersOpen]);
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -136,30 +208,120 @@ export function HomesBrowser({
 
   const hasFilters =
     brand !== "All" || widthType !== "all" || query || minBeds || minSqft || maxSqft < Infinity || minPrice || maxPrice < Infinity || drywallOnly;
+  const panelFilterCount = [
+    brand !== "All",
+    widthType !== "all",
+    drywallOnly,
+    minBeds > 0,
+    minSqft > 0,
+    maxSqft < Infinity,
+    minPrice > 0,
+    maxPrice < Infinity,
+    sort !== "best",
+  ].filter(Boolean).length;
+
+  function openFilters() {
+    const bar = filterBarRef.current;
+    const mobile = window.matchMedia("(max-width: 767px)");
+    if (bar && mobile.matches) {
+      const headerHeight = 64;
+      const root = document.documentElement;
+      const previous = root.style.scrollBehavior;
+      // The site uses smooth scrolling. An animated scroll would still be
+      // moving when the sheet measures the bar, so jump there immediately.
+      root.style.scrollBehavior = "auto";
+      const top = bar.getBoundingClientRect().top;
+      if (top > headerHeight + 1) {
+        window.scrollTo(0, window.scrollY + top - headerHeight);
+      }
+      root.style.scrollBehavior = previous;
+    }
+    setFiltersOpen(true);
+  }
 
   return (
     <div>
-      <div className="sticky top-16 z-30 -mx-5 mb-8 border-y border-stone-line bg-stone-surface/95 px-5 py-4 backdrop-blur md:mx-0 md:rounded-card md:border md:px-5">
-        {/* Search box */}
-        <div className="relative">
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search a model — e.g. “52 Breeze”, “Shout”, “Atmos”…"
-            aria-label="Search homes"
-            className="w-full rounded-full border border-stone-line bg-stone-bg py-2.5 pl-11 pr-4 text-sm text-stone-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
-          />
-          <svg
-            className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-stone-muted"
-            viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+      <div
+        ref={filterBarRef}
+        className="sticky top-16 z-30 -mx-5 mb-8 border-y border-stone-line bg-stone-surface px-5 py-3 md:mx-0 md:rounded-card md:border md:bg-stone-surface/95 md:px-5 md:py-4 md:backdrop-blur"
+      >
+        {/* Search stays one row on phones. Filters open in a sheet so this
+            pinned bar cannot cover the listings. */}
+        <div className="flex items-center gap-2">
+          <div className="relative min-w-0 flex-1">
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search a model — e.g. “52 Breeze”, “Shout”, “Atmos”…"
+              aria-label="Search homes"
+              className="w-full rounded-full border border-stone-line bg-stone-bg py-2.5 pl-11 pr-4 text-sm text-stone-ink outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200 max-md:min-h-11"
+            />
+            <svg
+              className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-stone-muted"
+              viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+            >
+              <circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" strokeLinecap="round" />
+            </svg>
+          </div>
+          <button
+            ref={filtersButtonRef}
+            type="button"
+            className={
+              filtersOpen || panelFilterCount > 0
+                ? "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-brand-700 px-3.5 text-sm font-semibold text-white md:hidden"
+                : "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-stone-line bg-stone-bg px-3.5 text-sm font-semibold text-stone-ink md:hidden"
+            }
+            aria-expanded={filtersOpen}
+            aria-controls="home-filters"
+            onClick={() => (filtersOpen ? setFiltersOpen(false) : openFilters())}
           >
-            <circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" strokeLinecap="round" />
-          </svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-4" aria-hidden="true">
+              <path d="M4 6h16M7 12h10M10 18h4" strokeLinecap="round" />
+            </svg>
+            Filters
+            {panelFilterCount > 0 && (
+              <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-white px-1.5 text-xs font-bold text-brand-800">
+                {panelFilterCount}
+              </span>
+            )}
+          </button>
         </div>
 
-        {/* Filters */}
-        <div className="mt-3 flex flex-wrap items-center gap-2.5">
+        {/* Filters. Hidden on phones until the Filters button opens the sheet.
+            md:flex keeps every control in the desktop bar. */}
+        <div
+          id="home-filters"
+          ref={filterSheetRef}
+          role="region"
+          aria-label="Home filters"
+          onKeyDown={trapSheetTab}
+          className={
+            filtersOpen
+              ? "mt-3 flex flex-wrap items-center gap-2.5 max-md:fixed max-md:inset-x-0 max-md:top-36 max-md:bottom-0 max-md:z-10 max-md:mt-0 max-md:flex-col max-md:flex-nowrap max-md:items-stretch max-md:gap-0 max-md:border-t max-md:border-stone-line max-md:bg-stone-surface max-md:px-5 max-md:pt-4 max-md:pb-[max(1rem,env(safe-area-inset-bottom))] max-md:shadow-[0_12px_40px_rgb(19_26_38_/_0.18)]"
+              : "mt-3 hidden flex-wrap items-center gap-2.5 md:flex"
+          }
+        >
+          <div className="flex w-full flex-wrap items-center gap-2.5 max-md:min-h-0 max-md:flex-1 max-md:overflow-y-auto md:contents">
+          <div className="flex w-full items-center gap-3 md:hidden">
+            <p className="font-display text-lg font-semibold text-stone-ink">Filters</p>
+            {hasFilters && (
+              <button type="button" onClick={reset} className="text-sm font-semibold text-brand-700">
+                Clear all
+              </button>
+            )}
+            <button
+              type="button"
+              ref={closeFiltersRef}
+              onClick={() => setFiltersOpen(false)}
+              aria-label="Close filters"
+              className="ml-auto grid size-11 place-items-center rounded-full text-stone-muted hover:bg-stone-sunken hover:text-stone-ink"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-5" aria-hidden="true">
+                <path d="M18 6 6 18M6 6l12 12" strokeLinecap="round" />
+              </svg>
+            </button>
+          </div>
           <div className="flex flex-wrap gap-1.5">
             {brandTabs.map((b) => (
               <button
@@ -224,7 +386,7 @@ export function HomesBrowser({
           </select>
 
           {/* Sqft range */}
-          <div className="inline-flex items-center gap-1.5">
+          <div className="inline-flex max-w-full flex-wrap items-center gap-1.5">
             <select aria-label="Min square feet" value={minSqft} onChange={(e) => setMinSqft(Number(e.target.value))} className={selectClass}>
               {SQFT_STEPS.map((s) => (<option key={s} value={s}>{s === 0 ? "Min sqft" : s.toLocaleString()}</option>))}
             </select>
@@ -249,9 +411,19 @@ export function HomesBrowser({
             </div>
           )}
 
-          <select aria-label="Sort" value={sort} onChange={(e) => setSort(e.target.value as Sort)} className={`${selectClass} ml-auto`}>
+          <select aria-label="Sort" value={sort} onChange={(e) => setSort(e.target.value as Sort)} className={`${selectClass} ml-auto max-md:ml-0`}>
             {sortOptions.map((o) => (<option key={o.value} value={o.value}>{o.label}</option>))}
           </select>
+          </div>
+          <div className="mt-3 w-full border-t border-stone-line bg-stone-surface pt-3 md:hidden">
+            <button
+              type="button"
+              onClick={() => setFiltersOpen(false)}
+              className="w-full rounded-full bg-brand-700 px-4 py-3 text-sm font-semibold text-white hover:bg-brand-800"
+            >
+              Show {results.length} {results.length === 1 ? "home" : "homes"}
+            </button>
+          </div>
         </div>
       </div>
 
