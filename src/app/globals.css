@@ -52,6 +52,14 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    /* Keep in-page jumps below the sticky header and above the mobile contact dock. */
+    scroll-padding-top: 5rem;
+    scroll-padding-bottom: calc(11rem + env(safe-area-inset-bottom));
+  }
+  @media (min-width: 768px) {
+    html {
+      scroll-padding-bottom: 6rem;
+    }
   }
   body {
     background: var(--background);
@@ -86,6 +94,18 @@
 .prose-content {
   color: color-mix(in srgb, var(--color-stone-ink) 88%, transparent);
   line-height: 1.75;
+  overflow-wrap: break-word;
+}
+.prose-content img,
+.prose-content video {
+  max-width: 100%;
+  height: auto;
+}
+.prose-content pre,
+.prose-content table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
 }
 .prose-content h2 {
   font-family: var(--font-display);

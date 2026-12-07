@@ -73,7 +73,7 @@ export default function RootLayout({
         <AnalyticsEvents />
         <JsonLd data={localBusinessLd()} />
         <SiteHeader />
-        <main className="flex-1 pb-44 md:pb-20">{children}</main>
+        <main className="flex-1 pb-[calc(11rem+env(safe-area-inset-bottom))] md:pb-20">{children}</main>
         <SiteFooter />
         <ContactBar />
         <BottomNavigation />

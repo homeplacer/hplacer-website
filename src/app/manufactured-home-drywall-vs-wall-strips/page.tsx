@@ -103,7 +103,7 @@ export default function DrywallVsWallStripsPage() {
           <table className="w-full min-w-[34rem] text-left text-sm">
             <thead className="bg-brand-900 text-white">
               <tr>
-                <th className="p-4 font-semibold"></th>
+                <th className="p-4 font-semibold"><span className="sr-only">Topic</span></th>
                 <th className="p-4 font-display text-base font-semibold text-stone-100/85">Wall strips</th>
                 <th className="p-4 font-display text-base font-semibold">Full drywall</th>
               </tr>

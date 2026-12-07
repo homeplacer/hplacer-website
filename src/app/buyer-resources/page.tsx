@@ -11,8 +11,8 @@ export const metadata = pageMetadata({
 
 const countyResources = [
   { name: "Horry County, SC", label: "Code Enforcement and permit resources", url: "https://www.horrycountysc.gov/Departments/Code-Enforcement" },
-  { name: "Georgetown County, SC", label: "Manufactured-home permit application (PDF)", url: "https://gtcounty.org/DocumentCenter/View/154/Mobile-Home-Permit-Application-PDF" },
-  { name: "Brunswick County, NC", label: "County manufactured-home brochure (PDF)", url: "https://www.brunswickcountync.gov/DocumentCenter/View/214/Manufactured-Homes-Brochure-2022-PDF" },
+  { name: "Georgetown County, SC", label: "How to obtain a mobile home permit", url: "https://www.gtcounty.org/Faq.aspx?QID=408" },
+  { name: "Brunswick County, NC", label: "Manufactured homes setup checklist", url: "https://www.brunswickcountync.gov/191/Manufactured-Homes-Checklist" },
   { name: "Columbus County, NC", label: "Building Inspections and online permit center", url: "https://www.columbusco.org/building-inspections" },
 ];
 

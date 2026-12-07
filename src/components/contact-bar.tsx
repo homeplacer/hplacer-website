@@ -61,7 +61,7 @@ export function ContactBar() {
         label="Contact us"
         showArrow={false}
         triggerInert={hiddenForForm}
-        className={`fixed bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+10.5rem)] right-3 z-[60] inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-accent-500 px-5 text-sm font-semibold text-white shadow-xl transition duration-200 hover:bg-accent-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2 md:bottom-[max(1.25rem,env(safe-area-inset-bottom))] md:right-5 ${visibility}`}
+        className={`fixed bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+10.5rem)] right-3 z-[60] hidden min-h-12 items-center justify-center gap-2 rounded-full bg-accent-500 px-5 text-sm font-semibold text-white shadow-xl transition duration-200 hover:bg-accent-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2 md:bottom-[max(1.25rem,env(safe-area-inset-bottom))] md:right-5 md:inline-flex ${visibility}`}
       />
     </>
   );

@@ -21,6 +21,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${listing.address}, ${listing.city}, SC | Land-home package`,
     description: `${listing.beds}-bed, ${listing.baths}-bath land-home package in ${listing.city}, SC, currently offered at ${new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(listing.listPrice)}. Ask Home Placer for the current scope and availability.`,
     alternates: { canonical: `/land-packages/${(await params).slug}` },
+    ...(listing.photoUrl
+      ? { openGraph: { images: [`/api/mls-photo/${listing.listingKey}/1200`] } }
+      : {}),
   });
 }
 

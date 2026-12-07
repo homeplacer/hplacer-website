@@ -93,7 +93,7 @@ export default function MobileVsManufacturedPage() {
           <table className="w-full min-w-[34rem] text-left text-sm">
             <thead className="bg-brand-900 text-white">
               <tr>
-                <th className="p-4 font-semibold"></th>
+                <th className="p-4 font-semibold"><span className="sr-only">Topic</span></th>
                 <th className="p-4 font-display text-base font-semibold text-stone-100/85">
                   &ldquo;Mobile home&rdquo; (pre-1976)
                 </th>

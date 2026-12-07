@@ -46,15 +46,15 @@ export default async function HomePage() {
       {/* ───────────────────────── Hero ───────────────────────── */}
       <section className="relative overflow-hidden bg-brand-950 text-white">
         <div className="topo absolute inset-0" aria-hidden />
-        <div className="container-x relative grid gap-10 py-14 md:py-20 lg:min-h-[650px] lg:grid-cols-[1.04fr_0.96fr] lg:items-center lg:py-20">
-          <div>
+        <div className="container-x relative grid gap-8 py-8 md:gap-10 md:py-20 lg:min-h-[650px] lg:grid-cols-[1.04fr_0.96fr] lg:items-center">
+          <div className="flex flex-col">
             <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-accent-300 ring-1 ring-white/15">
               Manufactured home + land dealer · Horry County, SC
             </p>
-            <h1 className="mt-5 max-w-2xl font-display text-4xl font-semibold leading-[1.02] sm:text-5xl lg:text-[4.25rem]">
+            <h1 className="mt-4 max-w-2xl font-display text-4xl font-semibold leading-[1.02] sm:mt-5 sm:text-5xl lg:text-[4.25rem]">
               Your land. Your new home. One team to put it all together.
             </h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-stone-100/80">
+            <p className="order-3 mt-4 max-w-xl text-base leading-relaxed text-stone-100/80 md:order-0 md:mt-6 md:text-lg">
               Home Placer pairs new Clayton, Cavco, and Champion manufactured homes
               with land across Horry and Georgetown counties in SC and Brunswick and
               Columbus counties in NC.{" "}
@@ -62,7 +62,7 @@ export default async function HomePage() {
                 ? `Current land-home packages from ${packageFloorLabel} — with one local team coordinating the details.`
                 : "Ask our local team about current land-home package availability and pricing."}
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            <div className="order-1 mt-5 flex flex-wrap items-center gap-3 md:order-0 md:mt-8">
               <a
                 href={`tel:${site.phoneDial}`}
                 className="inline-flex items-center gap-2 rounded-full bg-accent-500 px-6 py-3 text-base font-semibold text-white shadow-sm transition hover:bg-accent-600"
@@ -76,11 +76,11 @@ export default async function HomePage() {
                 className="inline-flex items-center gap-2 rounded-full bg-white/10 px-6 py-3 text-base font-semibold text-white ring-1 ring-white/20 transition hover:bg-white/15"
               />
             </div>
-            <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-stone-100/75">
+            <div className="order-2 mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-stone-100/75 md:order-0 md:mt-5">
               <a href={`mailto:${site.email}`} className="underline-offset-4 hover:text-white hover:underline">Email us</a>
               <Link href="/homes" className="underline-offset-4 hover:text-white hover:underline">Browse available home models</Link>
             </div>
-            <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-stone-100/75">
+            <ul className="order-4 mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-stone-100/75 md:order-0 md:mt-8">
               {["Owned-land options", "Land + home bundled", "Builder + 2–10 warranties", "Licensed in SC & NC"].map((t) => (
                 <li key={t} className="inline-flex items-center gap-2">
                   <CheckIcon className="size-4 text-accent-300" /> {t}
