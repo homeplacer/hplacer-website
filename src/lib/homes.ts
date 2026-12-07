@@ -31,6 +31,13 @@ const unavailableModelImages = new Map<string, ReadonlySet<string>>([
   ["rhythm-nation", new Set([
     "https://api.claytonhomes.com/images/mfg/int/4fc082a6-a88a-4a54-89e4-0cfb1a3cdaa6.jpg",
   ])],
+  // Cavco's CloudFront copy of Reece photos 1–16 returns 403. Photos 17 and 18
+  // and the floor plan still load, so only the dead frames are withheld.
+  ["reece", new Set(
+    Array.from({ length: 16 }, (_, index) =>
+      `https://d132mt2yijm03y.cloudfront.net/manufacturer/2693/floorplan/235517/${index + 1}_thumb_xxl.jpg`,
+    ),
+  )],
 ]);
 
 function isUnavailableModelImage(slug: string, source: string): boolean {

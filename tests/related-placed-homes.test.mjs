@@ -195,6 +195,7 @@ test("the detail page renders crawlable neighbor links and honest town/Sold labe
     "@/components/historical-project-card": { HistoricalProjectCard: projectFixture.HistoricalProjectCard },
     "@/lib/historical-project-images": { relatedProjectImageSizes: projectFixture.relatedProjectImageSizes },
     "@/lib/metadata": { pageMetadata: (value) => value },
+    "@/lib/model-gallery-images": { modelCardSrcSet: () => undefined },
     "@/lib/placed-homes": homes,
     "@/lib/homes": { getHome: () => undefined, formatPrice: (value) => String(value) },
     "@/components/home-gallery": { HomeGallery: empty },

@@ -20,6 +20,7 @@ import {
   placedHomeResidenceLd,
 } from "@/lib/jsonld";
 import { asset } from "@/lib/asset";
+import { modelCardSrcSet } from "@/lib/model-gallery-images";
 import { placedHomeMetadata } from "@/lib/placed-home-metadata";
 import { site } from "@/lib/site";
 import {
@@ -269,6 +270,8 @@ export default async function PlacedHomeDetail({
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={heroImg}
+                    srcSet={modelCardSrcSet(heroImg)}
+                    sizes="(min-width: 1024px) 28rem, (min-width: 640px) 45vw, calc(100vw - 2.5rem)"
                     alt={`The ${model.name} model`}
                     loading="lazy"
                     className="aspect-[4/3] w-full rounded-lg object-cover"

@@ -133,6 +133,7 @@ const sharedImports = {
   "@/components/want-this-house-form": { WantThisHouseForm: nil },
   "@/components/historical-project-card": { HistoricalProjectCard: nil },
   "@/lib/historical-project-images": { insetProjectImageSizes: "", relatedProjectImageSizes: "" },
+  "@/lib/model-gallery-images": { modelCardSrcSet: () => undefined },
 };
 const { default: ModelPage } = load("src/app/homes/[slug]/page.tsx", {
   ...sharedImports,

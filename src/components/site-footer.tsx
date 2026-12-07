@@ -24,7 +24,7 @@ const FOOTER_RESOURCES = resourceLinks.filter((link) => resourceDestinations.has
 export function SiteFooter() {
   const year = 2026;
   return (
-    <footer className="border-t border-white/10 bg-brand-950 pb-20 text-stone-100">
+    <footer className="border-t border-white/10 bg-brand-950 pb-[calc(11rem+env(safe-area-inset-bottom))] text-stone-100 md:pb-20">
       <div className="container-x grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
         <div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -86,7 +86,7 @@ export function SiteFooter() {
                       rel="noopener noreferrer"
                       aria-label={`Home Placer on ${s.label}`}
                       title={`${s.label} · ${s.handle}`}
-                      className="flex size-9 items-center justify-center rounded-full border border-white/15 text-stone-100/80 transition hover:border-accent-300 hover:text-accent-300"
+                      className="flex size-11 items-center justify-center rounded-full border border-white/15 text-stone-100/80 transition hover:border-accent-300 hover:text-accent-300"
                     >
                       <Icon className="size-[18px]" />
                     </a>

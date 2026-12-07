@@ -19,7 +19,7 @@ export default function HomesPage() {
     <>
       <JsonLd data={homesItemListLd(all)} />
       <section className="border-b border-stone-line bg-stone-surface">
-        <div className="container-x py-14">
+        <div className="container-x py-8 md:py-14">
           <p className="text-sm font-semibold uppercase tracking-wider text-brand-600">
             {all.length} floor plans to explore
           </p>

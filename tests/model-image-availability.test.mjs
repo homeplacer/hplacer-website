@@ -11,9 +11,16 @@ const read = (path) => readFileSync(path, "utf8");
 const json = (path) => JSON.parse(read(path));
 const models = json("data/models.json");
 const unavailable = {
-  glimpse: "https://api.claytonhomes.com/images/mfg/int/b57253ac-2692-4d47-9d46-202c1185b5c5.jpg?width=992",
-  "rhythm-nation": "https://api.claytonhomes.com/images/mfg/int/4fc082a6-a88a-4a54-89e4-0cfb1a3cdaa6.jpg?width=992",
+  glimpse: ["https://api.claytonhomes.com/images/mfg/int/b57253ac-2692-4d47-9d46-202c1185b5c5.jpg?width=992"],
+  "rhythm-nation": ["https://api.claytonhomes.com/images/mfg/int/4fc082a6-a88a-4a54-89e4-0cfb1a3cdaa6.jpg?width=992"],
+  reece: Array.from({ length: 16 }, (_, index) =>
+    `https://d132mt2yijm03y.cloudfront.net/manufacturer/2693/floorplan/235517/${index + 1}_thumb_xxl.jpg`),
 };
+
+function withoutUnavailable(slug, sources) {
+  const dead = new Set((unavailable[slug] ?? []).map((source) => source.split(/[?#]/)[0]));
+  return sources.filter((source) => !dead.has(String(source).split(/[?#]/)[0]));
+}
 
 function load(path, imports = {}) {
   const { outputText } = ts.transpileModule(read(path), {
@@ -63,18 +70,13 @@ const { HomeGallery } = load("src/components/home-gallery.tsx", {
   "@/lib/model-gallery-images": galleryImages,
 });
 
-test("only the two confirmed dead images are withheld, preserving authentic photo order and source records", () => {
+test("confirmed dead images are withheld, preserving authentic photo order and source records", () => {
   const homes = catalog();
   for (const model of models) {
     const original = structuredClone(model);
     const home = homes.getHome(model.slug);
     assert.ok(home, model.slug);
-    assert.deepEqual(
-      home.imageUrls,
-      model.imageUrls.filter((source) => source !== unavailable[model.slug]),
-      model.slug,
-    );
-    assert.equal(home.imageUrls[0], model.imageUrls[0], model.slug);
+    assert.deepEqual(home.imageUrls, withoutUnavailable(model.slug, model.imageUrls), model.slug);
     assert.equal(
       home.tourUrl,
       ["dutch-elite-1676-01", "dutch-elite-1676-07"].includes(model.slug)
@@ -86,16 +88,21 @@ test("only the two confirmed dead images are withheld, preserving authentic phot
   }
   assert.equal(homes.getHome("glimpse").imageUrls.length, 13);
   assert.equal(homes.getHome("rhythm-nation").imageUrls.length, 12);
+  assert.equal(homes.getHome("reece").imageUrls.length, 2);
+  assert.match(homes.getHome("reece").imageUrls[0], /17_thumb_xxl\.jpg$/);
 });
 
 test("quarantine matches source identity despite width/query/hash changes, not other hosts, paths, models, or local files", () => {
-  for (const [slug, dead] of Object.entries(unavailable)) {
+  for (const [slug, deadList] of Object.entries(unavailable)) {
+    const dead = deadList[0];
     const model = models.find((record) => record.slug === slug);
     const clean = dead.split("?")[0];
+    const deadPaths = new Set(deadList.map((source) => source.split(/[?#]/)[0]));
+    const alive = model.imageUrls.find((source) => !deadPaths.has(source.split(/[?#]/)[0]));
     const retained = [
-      model.imageUrls[0],
-      clean.replace("api.claytonhomes.com", "another.example"),
-      clean.replace("/int/", "/ext/"),
+      alive,
+      clean.replace(/^https:\/\/[^/]+/, "https://another.example"),
+      clean.replace(/\/[^/]+$/, "/kept.jpg"),
       `/models/${slug}/01.jpg`,
       "unrecognized-reference",
     ];
@@ -111,15 +118,15 @@ test("quarantine matches source identity despite width/query/hash changes, not o
 
 test("server-readable galleries and no-JavaScript photo access never advertise quarantined images", () => {
   const homes = catalog();
-  for (const [slug, dead] of Object.entries(unavailable)) {
+  for (const [slug, deadList] of Object.entries(unavailable)) {
     const home = homes.getHome(slug);
     const html = renderToStaticMarkup(createElement(HomeGallery, {
       images: home.imageUrls,
       name: home.name,
       brand: home.brand,
     }));
-    assert.equal(html.includes(dead.split("?")[0]), false, slug);
-    assert.ok(html.includes(`See all ${home.imageUrls.length} photos`), slug);
+    for (const dead of deadList) assert.equal(html.includes(dead.split("?")[0]), false, slug);
+    if (home.imageUrls.length > 6) assert.ok(html.includes(`See all ${home.imageUrls.length} photos`), slug);
     assert.match(html, /<noscript>/);
     assert.match(html, /loading="eager" fetchPriority="high"/);
     for (const source of home.imageUrls) {
