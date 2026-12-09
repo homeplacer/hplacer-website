@@ -10,10 +10,19 @@ test('actual SSR reserves the existing photo box and authentic alt, with bounded
   assert.match(html, /alt="Synthetic MLS image fixture"/);
   assert.match(html, /class="mls-js-photo photo"/);
   assert.match(html, /loading="lazy" decoding="async"/);
-  assert.match(html, /<noscript><style>\.mls-js-photo\{display:none!important\}<\/style><img[^>]+src="https:\/\/forturro.com/);
+  const fallback = html.match(/<noscript>([\s\S]*?)<\/noscript>/)?.[1] ?? "";
+  assert.match(fallback, /<img[^>]+src="\/api\/mls-photo\/1234567890\/640"/);
+  assert.doesNotMatch(fallback, /forturro\.com\/api\/img/);
 });
 
-test('detail default loading remains eager in the original noscript fallback without duplicate original preload', () => {
+test('an ineligible photo keeps its own address when no proxy candidate exists', () => {
+  const html = renderFixture({ ...fixtureProps, photoUrl: 'https://example.test/other.jpg' });
+  const fallback = html.match(/<noscript>([\s\S]*?)<\/noscript>/)?.[1] ?? "";
+  assert.match(fallback, /src="https:\/\/example\.test\/other\.jpg"/);
+  assert.doesNotMatch(fallback, /\/api\/mls-photo\//);
+});
+
+test('detail default loading remains eager in the noscript fallback without duplicate original preload', () => {
   const html = renderFixture({ ...fixtureProps, loading: undefined });
   const fallback = html.match(/<noscript>([\s\S]*?)<\/noscript>/)?.[1];
   assert.ok(fallback);

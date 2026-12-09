@@ -50,7 +50,9 @@ claim a photo revision/version contract exists.
 Cards and details keep their original URL, alt text, box ratio and loading
 behavior. A candidate error removes the entire srcset and uses the authentic
 original; a prehydration error is checked on mount. A no-JavaScript fallback uses
-the original directly. JSON-LD and sitemap continue referencing the original.
+the same-origin 640 proxy (`/api/mls-photo/{listingKey}/640`), because browsers
+cannot load the upstream image URL directly. JSON-LD and sitemap continue
+referencing the original.
 Failure of both the derivative and original remains an upstream media outage,
 not a reason to invent a replacement photo or change listing availability.
 
@@ -81,7 +83,7 @@ Tests use synthetic/intercepted media only. The loopback component fixture runs
 with `node tests/fixtures/mls-photo-preview.mjs` on port 18063 and never calls the
 feed or provider. Its `scripts-blocked` mode blocks scripts by CSP; it is **not**
 real browser scripting-disabled proof and does not exercise native `noscript`.
-The real SSR test verifies the semantic original-photo noscript markup.
+The real SSR test verifies the no-JavaScript fallback uses the 640 proxy.
 Existing MLS refresh workerd tests remain the authoritative
 regression check for real cache/queue refresh behavior; no production lead is
 submitted by this work.

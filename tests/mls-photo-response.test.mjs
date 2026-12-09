@@ -75,7 +75,9 @@ test('only exact current first-photo URLs and fixed width descriptors are advert
   assert.equal(helper.mlsPhotoSource(key, `/api/img/${key}/1`), listing.photoUrl);
   for (const photo of ['/api/img/other/1', `/api/img/${key}/1?width=320`, `//forturro.com/api/img/${key}/1`, {}, null]) assert.equal(helper.mlsPhotoSource(key, photo), undefined);
   for (const invalid of ['0', '01', '-1', 'a', '1/2', '1'.repeat(21)]) assert.equal(helper.mlsPhotoSource(invalid, `/api/img/${invalid}/1`), undefined);
+  assert.equal(helper.mlsPhotoProxyPath(key, 640), `/api/mls-photo/${key}/640`);
   assert.equal(helper.mlsPhotoSrcSet(key, listing.photoUrl).split(', ').length, 5);
+  assert.match(helper.mlsPhotoSrcSet(key, listing.photoUrl), new RegExp(`/api/mls-photo/${key}/640 640w`));
   assert.equal(helper.mlsPhotoSrcSet(key, 'https://other.test/image'), undefined);
 });
 
