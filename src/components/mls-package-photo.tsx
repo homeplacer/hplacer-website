@@ -1,14 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { mlsPhotoSrcSet } from "@/lib/mls-photo";
+import { mlsPhotoProxyPath, mlsPhotoSrcSet } from "@/lib/mls-photo";
 
 export function MlsPackagePhoto({ listingKey, photoUrl, alt, className, sizes, loading }: {
   listingKey: string; photoUrl: string; alt: string; className: string; sizes: string; loading?: "lazy" | "eager";
 }) {
   const [failedSource, setFailedSource] = useState<string>();
   const imageRef = useRef<HTMLImageElement>(null);
-  const srcSet = failedSource === photoUrl ? undefined : mlsPhotoSrcSet(listingKey, photoUrl);
+  const candidates = mlsPhotoSrcSet(listingKey, photoUrl);
+  const srcSet = failedSource === photoUrl ? undefined : candidates;
+  // No-JS browsers cannot use srcSet or the error handler, and the upstream image URL is blocked for them.
+  const noscriptSrc = candidates ? mlsPhotoProxyPath(listingKey, 640) : photoUrl;
   useEffect(() => {
     // A failed candidate may finish before React attaches onError during hydration.
     const image = imageRef.current;
@@ -18,9 +21,8 @@ export function MlsPackagePhoto({ listingKey, photoUrl, alt, className, sizes, l
     <>
       <noscript>
         <style>{".mls-js-photo{display:none!important}"}</style>
-        {/* No JavaScript means no error handler: use the original directly. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={photoUrl} alt={alt} className={className} loading={loading} decoding="async" />
+        <img src={noscriptSrc} alt={alt} className={className} loading={loading} decoding="async" />
       </noscript>
       {/* The authentic upstream src is also the fallback. Errors drop ALL candidates. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}

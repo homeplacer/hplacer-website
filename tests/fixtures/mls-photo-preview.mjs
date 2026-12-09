@@ -39,9 +39,12 @@ async function start() {
       builder.onResolve({ filter: /^@\/lib\/mls-photo$/ }, () => ({ path: 'helper', namespace: 'fixture' }));
       builder.onResolve({ filter: /\/src\/lib\/mls-photo\.ts$/, namespace: 'fixture' }, args => ({ path: args.path, namespace: 'file' }));
       builder.onLoad({ filter: /.*/, namespace: 'fixture' }, () => ({ loader: 'js', contents: `
-        import { mlsPhotoSrcSet as real } from ${JSON.stringify(resolve(projectRoot, 'src/lib/mls-photo.ts'))};
+        import { mlsPhotoProxyPath as proxyPath, mlsPhotoSrcSet as real } from ${JSON.stringify(resolve(projectRoot, 'src/lib/mls-photo.ts'))};
         export function mlsPhotoSrcSet(key, original) {
           return real(key, original === '/original.jpg' ? 'https://forturro.com/api/img/1234567890/1' : original);
+        }
+        export function mlsPhotoProxyPath(listingKey, width) {
+          return proxyPath(listingKey, width);
         }
       ` }));
     },

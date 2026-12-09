@@ -16,7 +16,12 @@ export function isMlsPhotoSource(listingKey: string, photoUrl: unknown): photoUr
   return photoUrl === mlsPhotoSource(listingKey, `/api/img/${listingKey}/1`) && typeof photoUrl === "string";
 }
 
+/** Same-origin derivative. Callers advertise it only for the current first photo. */
+export function mlsPhotoProxyPath(listingKey: string, width: (typeof MLS_PHOTO_WIDTHS)[number]) {
+  return `/api/mls-photo/${listingKey}/${width}`;
+}
+
 export function mlsPhotoSrcSet(listingKey: string, photoUrl: unknown) {
   if (!isMlsPhotoSource(listingKey, photoUrl)) return undefined;
-  return MLS_PHOTO_WIDTHS.map((width) => `/api/mls-photo/${listingKey}/${width} ${width}w`).join(", ");
+  return MLS_PHOTO_WIDTHS.map((width) => `${mlsPhotoProxyPath(listingKey, width)} ${width}w`).join(", ");
 }
