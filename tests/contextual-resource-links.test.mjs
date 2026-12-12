@@ -34,6 +34,8 @@ function renderPage(name) {
       warrantyPhoneDial: "+18434849844", warrantyPhoneDisplay: "(843) 484-9844",
     } },
     "@/lib/resource-navigation": { buyerLearningLinks: [] },
+    "@/components/answer-block": { AnswerBlock: () => null },
+    "@/lib/answer-blocks": { financingAnswers: [] },
   };
   const testModule = { exports: {} };
   runInNewContext(outputText, {

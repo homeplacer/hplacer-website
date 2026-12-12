@@ -7,7 +7,8 @@ import { notFound } from "next/navigation";
 import { locations, getLocation, getCounty, cityGeo } from "@/lib/locations";
 import { featuredHomes } from "@/lib/homes";
 import { HomeCard } from "@/components/home-card";
-import { JsonLd, breadcrumbLd } from "@/lib/jsonld";
+import { JsonLd, breadcrumbLd, faqLd } from "@/lib/jsonld";
+import { getLocalGuide } from "@/lib/location-guides";
 import { site } from "@/lib/site";
 import { asset } from "@/lib/asset";
 import { CheckIcon, PhoneIcon, ArrowIcon, PinIcon } from "@/components/icons";
@@ -56,6 +57,8 @@ export default async function LocationPage({
   if (!loc) notFound();
   const county = getCounty(loc.countyKey);
   const homes = featuredHomes(3);
+  const evidence = locationEvidence(loc.slug);
+  const localGuide = getLocalGuide(loc.slug);
 
   // Real Home Placer homes photographed in this town (geo-tagged from Joe's
   // photos), listed in data/locations-manifest.json. Empty if none for this town.
@@ -75,6 +78,7 @@ export default async function LocationPage({
           { name: loc.name, path: `/locations/${loc.slug}` },
         ])}
       />
+      {localGuide && <JsonLd data={faqLd(localGuide.questions)} />}
 
       <section className="relative overflow-hidden bg-brand-950 text-white">
         <div className="topo absolute inset-0" aria-hidden />
@@ -189,6 +193,59 @@ export default async function LocationPage({
         </section>
       )}
 
+      {/* Town-specific, source-linked buyer guidance (see lib/location-guides) */}
+      {localGuide && (
+        <section className="container-x pt-10 pb-4" aria-labelledby="local-guide-heading">
+          <div className="rounded-card border border-stone-line bg-stone-bg p-7 sm:p-9">
+            <p className="text-sm font-semibold uppercase tracking-wider text-brand-600">
+              Local buyer guide
+            </p>
+            <h2
+              id="local-guide-heading"
+              className="mt-2 font-display text-2xl font-semibold text-stone-ink"
+            >
+              Before you buy land for a manufactured home in {loc.name}
+            </h2>
+            <p className="mt-3 max-w-3xl leading-relaxed text-stone-ink/85">
+              {localGuide.jurisdiction}
+            </p>
+            <dl className="mt-6 grid gap-5 md:grid-cols-3">
+              {localGuide.questions.map((item) => (
+                <div key={item.q} className="rounded-card border border-stone-line bg-stone-surface p-5">
+                  <dt className="font-semibold text-stone-ink">{item.q}</dt>
+                  <dd className="mt-2 text-sm leading-relaxed text-stone-muted">{item.a}</dd>
+                </div>
+              ))}
+            </dl>
+            <h3 className="mt-7 text-sm font-semibold uppercase tracking-wider text-stone-ink">
+              Official sources
+            </h3>
+            <ul className="mt-2 space-y-1 text-sm">
+              {localGuide.sources.map((s) => (
+                <li key={s.url}>
+                  <a
+                    href={s.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-brand-700 underline underline-offset-4"
+                  >
+                    {s.label} ↗
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-4 text-xs text-stone-muted">
+              Sources checked {localGuide.sourceCheckedAt}. Rules change; the
+              responsible office&apos;s current answer for your parcel controls.{" "}
+              <Link href="/guides/land-readiness-checklist" className="underline">
+                Use the land-readiness checklist
+              </Link>
+              .
+            </p>
+          </div>
+        </section>
+      )}
+
       {townPhotos.length > 0 && (
         <section className="bg-stone-surface py-14">
           <div className="container-x">
@@ -232,14 +289,14 @@ export default async function LocationPage({
           ))}
         </div>
       </section>
-      {locationEvidence(loc.slug) && (
+      {evidence && evidence.publicProjectCount > 0 && (
         <section className="container-x py-10">
           <h2 className="font-display text-2xl font-semibold">
             Recorded project experience
           </h2>
           <p className="mt-3">
             Our existing archive includes{" "}
-            {locationEvidence(loc.slug).publicProjectCount} sold homes in{" "}
+            {evidence.publicProjectCount} sold homes in{" "}
             {loc.name}. Past projects do not establish approval or availability
             for another lot.
           </p>

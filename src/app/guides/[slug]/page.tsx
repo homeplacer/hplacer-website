@@ -28,7 +28,8 @@ export async function generateMetadata({
   return g
     ? pageMetadata({
         title: g.title,
-        description: g.description,
+        // Search snippet; the shorter on-page summary stays g.description.
+        description: g.metaDescription ?? g.description,
         alternates: { canonical: `/guides/${g.slug}` },
       })
     : { title: "Guide not found" };

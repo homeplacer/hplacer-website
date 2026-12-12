@@ -5,11 +5,13 @@ import { PageHero } from "@/components/page-hero";
 import { FinancingForm } from "@/components/financing-form";
 import { CheckIcon, PhoneIcon } from "@/components/icons";
 import { site } from "@/lib/site";
+import { AnswerBlock } from "@/components/answer-block";
+import { financingAnswers } from "@/lib/answer-blocks";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Financing",
+  title: "Manufactured Home & Land Financing in SC & NC",
   description:
-    "Explore manufactured-home financing in SC and NC. Ask about USDA, FHA, VA, and conventional options, with borrower, property, program, and lender requirements.",
+    "Finance a manufactured home and land in SC or NC. Compare USDA, VA, FHA, and conventional options, see what lenders review, and connect with a lender.",
   alternates: { canonical: "/financing" },
 });
 
@@ -133,6 +135,12 @@ export default function FinancingPage() {
           Placer is not a lender. A lender&apos;s written disclosures and approval
           determine your financing; this page does not promise eligibility or terms.
         </p>
+
+        <AnswerBlock
+          title="Manufactured-home financing: quick answers"
+          items={financingAnswers}
+          className="mt-12"
+        />
 
         <aside className="mt-10 max-w-3xl border-t border-stone-line pt-6" aria-labelledby="financing-reading">
           <h2 id="financing-reading" className="font-display text-xl font-semibold text-stone-ink">

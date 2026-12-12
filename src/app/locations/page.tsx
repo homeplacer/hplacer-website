@@ -8,9 +8,9 @@ import { PinIcon, ArrowIcon } from "@/components/icons";
 const stateName = (abbr: string) => (abbr === "NC" ? "North Carolina" : "South Carolina");
 
 export const metadata: Metadata = pageMetadata({
-  title: "Manufactured Homes on Land in SC & NC",
+  title: "Manufactured Homes on Land in Coastal SC & NC",
   description:
-    "New manufactured homes on land across Horry and Georgetown, SC, plus Brunswick and Columbus, NC. Explore the towns Home Placer serves.",
+    "Manufactured homes and land-home packages in 27 towns in Horry and Georgetown counties, SC, and Brunswick and Columbus counties, NC, with local setup guidance.",
   alternates: { canonical: "/locations" },
 });
 

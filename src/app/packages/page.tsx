@@ -7,9 +7,9 @@ import { getHome } from "@/lib/homes";
 import { HomeInquiryDialog } from "@/components/home-inquiry-dialog";
 export const dynamic = "force-dynamic";
 export const metadata = pageMetadata({
-  title: "Land-home project archive & examples",
+  title: "Land-Home Package Examples by Model & Town",
   description:
-    "Explore recorded land-home project examples by model and town. Sold historical records are separated from links to current land-home availability.",
+    "Browse recorded land-home project examples by model and town in Horry County, SC: sold Clayton, Cavco, and Champion homes, with links to current packages.",
   alternates: { canonical: "/packages" },
 });
 export default async function PackagesPage({
