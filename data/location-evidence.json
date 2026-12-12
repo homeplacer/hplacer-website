@@ -1,6 +1,7 @@
 {
   "conway": {
     "market": "Conway",
+    "evidenceType": "project-archive",
     "publicProjectCount": 42,
     "source": "data/placed-homes.json",
     "sourceCheckedAt": "2026-09-13",
@@ -8,6 +9,7 @@
   },
   "loris": {
     "market": "Loris",
+    "evidenceType": "project-archive",
     "publicProjectCount": 10,
     "source": "data/placed-homes.json",
     "sourceCheckedAt": "2026-09-13",
@@ -15,6 +17,7 @@
   },
   "aynor": {
     "market": "Aynor",
+    "evidenceType": "project-archive",
     "publicProjectCount": 16,
     "source": "data/placed-homes.json",
     "sourceCheckedAt": "2026-09-13",
@@ -22,6 +25,7 @@
   },
   "longs": {
     "market": "Longs",
+    "evidenceType": "project-archive",
     "publicProjectCount": 4,
     "source": "data/placed-homes.json",
     "sourceCheckedAt": "2026-09-13",
@@ -29,9 +33,58 @@
   },
   "myrtle-beach": {
     "market": "Myrtle Beach",
+    "evidenceType": "project-archive",
     "publicProjectCount": 1,
     "source": "data/placed-homes.json",
     "sourceCheckedAt": "2026-09-13",
+    "guide": "/guides/land-readiness-checklist"
+  },
+  "surfside-beach": {
+    "market": "Surfside Beach",
+    "evidenceType": "local-guide",
+    "publicProjectCount": 0,
+    "source": "src/lib/location-guides.ts",
+    "sourceCheckedAt": "2026-12-12",
+    "guide": "/guides/land-readiness-checklist"
+  },
+  "socastee": {
+    "market": "Socastee",
+    "evidenceType": "local-guide",
+    "publicProjectCount": 0,
+    "source": "src/lib/location-guides.ts",
+    "sourceCheckedAt": "2026-12-12",
+    "guide": "/guides/land-readiness-checklist"
+  },
+  "carolina-forest": {
+    "market": "Carolina Forest",
+    "evidenceType": "local-guide",
+    "publicProjectCount": 0,
+    "source": "src/lib/location-guides.ts",
+    "sourceCheckedAt": "2026-12-12",
+    "guide": "/guides/land-readiness-checklist"
+  },
+  "little-river": {
+    "market": "Little River",
+    "evidenceType": "local-guide",
+    "publicProjectCount": 0,
+    "source": "src/lib/location-guides.ts",
+    "sourceCheckedAt": "2026-12-12",
+    "guide": "/guides/land-readiness-checklist"
+  },
+  "georgetown": {
+    "market": "Georgetown",
+    "evidenceType": "local-guide",
+    "publicProjectCount": 0,
+    "source": "src/lib/location-guides.ts",
+    "sourceCheckedAt": "2026-12-12",
+    "guide": "/guides/land-readiness-checklist"
+  },
+  "pawleys-island": {
+    "market": "Pawleys Island",
+    "evidenceType": "local-guide",
+    "publicProjectCount": 0,
+    "source": "src/lib/location-guides.ts",
+    "sourceCheckedAt": "2026-12-12",
     "guide": "/guides/land-readiness-checklist"
   }
 }

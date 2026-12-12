@@ -4,11 +4,14 @@ import { ForturroLandSearch } from "@/components/forturro-land-search";
 import { LivePackageListings } from "@/components/live-package-listings";
 import { getLivePackageListings } from "@/lib/forturro-package-feed";
 import { pageMetadata } from "@/lib/metadata";
+import { forturroLinks } from "@/lib/forturro-links";
+import { AnswerBlock } from "@/components/answer-block";
+import { landPackageAnswers } from "@/lib/answer-blocks";
 
 export const metadata = pageMetadata({
-  title: "Plan a land-home package",
+  title: "Land & Home Packages in Horry County, SC",
   description:
-    "Compare home-and-land records, prepare your lot questions, and request a written package scope and current price from Home Placer.",
+    "Active manufactured home + land packages in Conway, Myrtle Beach & the Grand Strand, SC. Compare MLS packages, ask about your own lot, and get a written scope.",
   alternates: { canonical: "/land-packages" },
 });
 export default async function LandPackagesPage() {
@@ -55,7 +58,7 @@ export default async function LandPackagesPage() {
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <a
-              href="https://forturro.com/manufactured-homes?utm_source=hplacer&utm_medium=referral&utm_campaign=existing-manufactured-homes"
+              href={forturroLinks.manufacturedHomes}
               data-existing-inventory="all"
               target="_blank"
               rel="noopener noreferrer"
@@ -64,7 +67,7 @@ export default async function LandPackagesPage() {
               Browse manufactured-home listings ↗
             </a>
             <a
-              href="https://forturro.com/manufactured-homes-with-land?utm_source=hplacer&utm_medium=referral&utm_campaign=existing-manufactured-homes"
+              href={forturroLinks.manufacturedHomesWithLand}
               data-existing-inventory="owned_land"
               target="_blank"
               rel="noopener noreferrer"
@@ -73,7 +76,7 @@ export default async function LandPackagesPage() {
               See homes listed with land ↗
             </a>
             <a
-              href="https://forturro.com/search?mfgTenure=leased&type=Manufactured&utm_source=hplacer&utm_medium=referral&utm_campaign=existing-manufactured-homes"
+              href={forturroLinks.manufacturedHomesLeasedLand}
               data-existing-inventory="leased_land"
               target="_blank"
               rel="noopener noreferrer"
@@ -118,6 +121,7 @@ export default async function LandPackagesPage() {
           </Link>
         </div>
       </section>
+      <AnswerBlock title="Land-home packages: quick answers" items={landPackageAnswers} />
       <ForturroLandSearch />
     </>
   );

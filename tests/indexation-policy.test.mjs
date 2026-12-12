@@ -92,6 +92,7 @@ test("every service area is available while indexability follows its recorded pr
     "@/lib/asset": {},
     "@/components/icons": {},
     "@/lib/contact-context": {},
+    "@/lib/location-guides": { getLocalGuide: () => undefined },
   });
   assert.deepEqual(generateStaticParams(), locationData.locations.map(({ slug }) => ({ slug })));
   for (const location of locationData.locations) {
@@ -106,7 +107,7 @@ test("every service area is available while indexability follows its recorded pr
 
 test("indexed location evidence matches real town identities and the existing archive", () => {
   const placedHomes = JSON.parse(read("data/placed-homes.json"));
-  for (const [slug, record] of Object.entries(evidence)) {
+  for (const [slug, record] of Object.entries(evidence).filter(([, r]) => r.evidenceType === "project-archive")) {
     const location = locationData.getLocation(slug);
     assert.ok(location, slug);
     assert.equal(record.market, location.name, slug);
@@ -114,6 +115,42 @@ test("indexed location evidence matches real town identities and the existing ar
     assert.equal(record.publicProjectCount, placedHomes.filter((home) => home.town === record.market).length, slug);
     assert.ok(record.publicProjectCount > 0, slug);
     assert.match(record.sourceCheckedAt, /^\d{4}-\d{2}-\d{2}$/);
+  }
+});
+
+test("guide-backed location evidence has distinct, source-linked town guidance and no invented projects", () => {
+  const { localGuides } = load("src/lib/location-guides.ts");
+  const placedHomes = JSON.parse(read("data/placed-homes.json"));
+  const guideRecords = Object.entries(evidence).filter(([, r]) => r.evidenceType === "local-guide");
+  assert.deepEqual(
+    guideRecords.map(([slug]) => slug).sort(),
+    ["carolina-forest", "georgetown", "little-river", "pawleys-island", "socastee", "surfside-beach"],
+  );
+  for (const [slug, record] of Object.entries(evidence)) {
+    assert.ok(["project-archive", "local-guide"].includes(record.evidenceType), slug);
+  }
+  const seenAnswers = new Set();
+  for (const [slug, record] of guideRecords) {
+    const location = locationData.getLocation(slug);
+    assert.ok(location, slug);
+    assert.equal(record.market, location.name, slug);
+    assert.equal(record.source, "src/lib/location-guides.ts", slug);
+    // No recorded project is claimed for a guide-backed town.
+    assert.equal(record.publicProjectCount, 0, slug);
+    assert.equal(placedHomes.filter((home) => home.town === record.market).length, 0, slug);
+    const guide = localGuides[slug];
+    assert.ok(guide, slug);
+    assert.equal(guide.sourceCheckedAt, record.sourceCheckedAt, slug);
+    assert.ok(guide.questions.length >= 3, slug);
+    assert.ok(guide.sources.length >= 2, slug);
+    for (const source of guide.sources) assert.match(source.url, /^https:\/\/(www\.)?[a-z.]+\.(gov|org|us|com)\//, slug);
+    // Every guide names the town and is not repeated filler from another town.
+    assert.match(guide.jurisdiction + guide.questions.map((q) => q.q).join(" "), new RegExp(location.name), slug);
+    for (const { a } of guide.questions) {
+      assert.ok(!seenAnswers.has(a), `duplicate answer in ${slug}`);
+      seenAnswers.add(a);
+      assert.doesNotMatch(a, /\$\d|guarantee(d)? approval|we placed|our customers in/i, slug);
+    }
   }
 });
 

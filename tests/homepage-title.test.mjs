@@ -10,7 +10,7 @@ import ts from "typescript";
 const require = createRequire(import.meta.url);
 const { resolveTitle } = require("next/dist/lib/metadata/resolvers/resolve-title.js");
 const read = (path) => readFileSync(path, "utf8");
-const HOMEPAGE_TITLE = "Home Placer | Manufactured Homes on Land, Horry County SC";
+const HOMEPAGE_TITLE = "Manufactured Homes & Land, Myrtle Beach SC | Home Placer";
 
 function load(source, imports) {
   const { outputText } = ts.transpileModule(source, {
@@ -64,6 +64,8 @@ const home = load(read("src/app/page.tsx"), {
   "@/components/testimonials": {},
   "@/components/contact-form": {},
   "@/components/forturro-land-search": {},
+  "@/components/answer-block": {},
+  "@/lib/answer-blocks": { homeAnswers: [] },
   "@/components/home-inquiry-dialog": {},
   "@/components/down-payment-assistance-dialog": {},
   "@/components/live-package-listings": {},
@@ -98,7 +100,7 @@ test("homepage document title is the absolute phrase and other pages keep the si
   assert.match(renderer, /_jsx\("title", \{\s*children: metadata\.title\.absolute/);
   const resolved = resolveTitle(home.metadata.title, template);
   assert.equal(resolved.absolute, HOMEPAGE_TITLE);
-  assert.equal(renderToStaticMarkup(React.createElement("title", null, resolved.absolute)), `<title>${HOMEPAGE_TITLE}</title>`);
+  assert.equal(renderToStaticMarkup(React.createElement("title", null, resolved.absolute)), `<title>${HOMEPAGE_TITLE.replace(/&/g, "&amp;")}</title>`);
   assert.equal(home.metadata.openGraph.title, HOMEPAGE_TITLE);
   assert.equal(home.metadata.twitter.title, HOMEPAGE_TITLE);
   assert.doesNotMatch(resolved.absolute, / · Home Placer$/);

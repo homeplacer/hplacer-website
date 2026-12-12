@@ -25,5 +25,5 @@ test("service-area index keeps all towns without bypassing the evidence gate", (
   assert.match(page, /href=\{`\/locations\/\$\{l.slug\}`\}/);
   assert.match(read("src/app/locations/[slug]/page.tsx"), /index: Boolean\(locationEvidence\(loc.slug\)\), follow: true/);
   assert.match(read("src/app/sitemap.ts"), /filter\(\(l\) => Boolean\(locationEvidence\(l.slug\)\)\)/);
-  assert.equal(Object.keys(JSON.parse(read("data/location-evidence.json"))).length, 5);
+  assert.equal(Object.keys(JSON.parse(read("data/location-evidence.json"))).length, 11);
 });

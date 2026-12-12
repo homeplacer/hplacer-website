@@ -11,6 +11,8 @@ import { HomeCard } from "@/components/home-card";
 import { Testimonials } from "@/components/testimonials";
 import { ContactForm } from "@/components/contact-form";
 import { ForturroLandSearch } from "@/components/forturro-land-search";
+import { AnswerBlock } from "@/components/answer-block";
+import { homeAnswers } from "@/lib/answer-blocks";
 import { HomeInquiryDialog } from "@/components/home-inquiry-dialog";
 import { DownPaymentAssistanceDialog } from "@/components/down-payment-assistance-dialog";
 import { LivePackageListings } from "@/components/live-package-listings";
@@ -25,9 +27,9 @@ import {
 } from "@/components/icons";
 
 export const metadata = pageMetadata({
-  title: { absolute: "Home Placer | Manufactured Homes on Land, Horry County SC" },
+  title: { absolute: "Manufactured Homes & Land, Myrtle Beach SC | Home Placer" },
   description:
-    "New Clayton, Cavco, and Champion manufactured homes with land in Horry County and the Grand Strand. See current land-home packages and request a complete price from Home Placer.",
+    "Clayton, Cavco & Champion manufactured homes paired with land in Myrtle Beach, Conway & the Grand Strand. See live land-home packages and get a written quote.",
   alternates: { canonical: "/" },
 });
 
@@ -354,6 +356,13 @@ export default async function HomePage() {
 
       {/* ──────────────── Find land (cross-over to Forturro) ──────────────── */}
       <ForturroLandSearch />
+
+      {/* ──────────────── Quick buyer answers (AEO + FAQPage JSON-LD) ──────────────── */}
+      <AnswerBlock
+        title="Manufactured homes and land on the Grand Strand, answered"
+        items={homeAnswers}
+        className="container-x pb-16"
+      />
 
       {/* ──────────────────── Our work ──────────────────── */}
       {work.length > 0 && (
